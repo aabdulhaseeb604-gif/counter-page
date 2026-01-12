@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Counter & Signup App</title>
+<title>All In One App</title>
 
 <style>
 body{
@@ -24,26 +24,15 @@ body{
     text-align:center;
 }
 
-/* Counter */
-#count{
-    font-size:45px;
-    margin:15px 0;
-}
-
-.counter-btns button{
-    padding:10px 15px;
+button{
+    padding:10px;
     margin:5px;
-    font-size:16px;
+    font-size:15px;
     border:none;
     border-radius:5px;
     background:#7fbf7f;
     color:white;
     cursor:pointer;
-}
-
-/* Signup */
-.input-group{
-    position:relative;
 }
 
 input{
@@ -54,109 +43,165 @@ input{
     border-radius:5px;
 }
 
-.show-btn{
-    position:absolute;
-    right:8px;
-    top:16px;
-    background:none;
-    border:none;
-    cursor:pointer;
-    color:#4a7a4a;
+#count{
+    font-size:40px;
+}
+
+.calc-buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:5px;
+}
+
+#calc-display{
+    text-align:right;
+    font-size:18px;
 }
 
 .password-preview{
-    margin-top:5px;
-    font-size:14px;
-    color:#333;
     background:#eef6ee;
     padding:6px;
     border-radius:4px;
+    font-size:14px;
 }
 
-.signup-btn{
-    width:100%;
-    padding:12px;
+.result{
     margin-top:10px;
-    background:#7fbf7f;
-    color:white;
-    border:none;
-    border-radius:5px;
-    font-size:16px;
-    cursor:pointer;
+    font-weight:bold;
 }
 </style>
 </head>
 
 <body>
 
-<!-- Counter App -->
+<!-- Counter -->
 <div class="box">
-    <h3>Counter App</h3>
-    <div id="count">0</div>
-
-    <div class="counter-btns">
-        <button onclick="decrement()">➖</button>
-        <button onclick="reset()">🔄 Reset</button>
-        <button onclick="increment()">➕</button>
-    </div>
+<h3>Counter App</h3>
+<div id="count">0</div>
+<button onclick="count--,update()">➖</button>
+<button onclick="count=0,update()">🔄 Reset</button>
+<button onclick="count++,update()">➕</button>
 </div>
 
-<!-- Signup Page -->
+<!-- Signup -->
 <div class="box">
-    <h3>Signup Page</h3>
+<h3>Signup Page</h3>
+<input type="text" placeholder="Username">
+<input type="email" placeholder="Email">
 
-    <input type="text" placeholder="Username">
-    <input type="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password" oninput="showPassword()">
+<button onclick="togglePassword()">Show / Hide</button>
 
-    <div class="input-group">
-        <input type="password" id="password" placeholder="Password" oninput="showPasswordText()">
-        <button class="show-btn" onclick="togglePassword()">Show</button>
-    </div>
+<div class="password-preview">
+Password: <span id="passText"></span>
+</div>
 
-    <!-- Live Password Show -->
-    <div class="password-preview">
-        Password: <span id="passwordText"></span>
-    </div>
+<button>Signup</button>
+</div>
 
-    <button class="signup-btn">Signup</button>
+<!-- Calculator -->
+<div class="box">
+<h3>Calculator</h3>
+<input id="calc-display" disabled>
+
+<div class="calc-buttons">
+<button onclick="press('7')">7</button>
+<button onclick="press('8')">8</button>
+<button onclick="press('9')">9</button>
+<button onclick="press('/')">÷</button>
+
+<button onclick="press('4')">4</button>
+<button onclick="press('5')">5</button>
+<button onclick="press('6')">6</button>
+<button onclick="press('*')">×</button>
+
+<button onclick="press('1')">1</button>
+<button onclick="press('2')">2</button>
+<button onclick="press('3')">3</button>
+<button onclick="press('-')">−</button>
+
+<button onclick="press('0')">0</button>
+<button onclick="clearCalc()">C</button>
+<button onclick="calculate()">=</button>
+<button onclick="press('+')">+</button>
+</div>
+</div>
+
+<!-- Number Checker -->
+<div class="box">
+<h3>Number Checker</h3>
+
+<input type="number" id="num" placeholder="Enter a number">
+<button onclick="checkNumber()">Check</button>
+
+<div class="result" id="result"></div>
 </div>
 
 <script>
+/* Counter */
 let count = 0;
-
-function increment(){
-    count++;
+function update(){
     document.getElementById("count").innerText = count;
 }
 
-function decrement(){
-    count--;
-    document.getElementById("count").innerText = count;
+/* Password */
+function showPassword(){
+    document.getElementById("passText").innerText =
+    document.getElementById("password").value;
 }
-
-function reset(){
-    count = 0;
-    document.getElementById("count").innerText = count;
-}
-
-// Show typed password live
-function showPasswordText(){
-    let pass = document.getElementById("password").value;
-    document.getElementById("passwordText").innerText = pass;
-}
-
-// Show / Hide password
 function togglePassword(){
-    let pass = document.getElementById("password");
-    let btn = event.target;
+    let p = document.getElementById("password");
+    p.type = p.type === "password" ? "text" : "password";
+}
 
-    if(pass.type === "password"){
-        pass.type = "text";
-        btn.innerText = "Hide";
-    }else{
-        pass.type = "password";
-        btn.innerText = "Show";
+/* Calculator */
+function press(val){
+    document.getElementById("calc-display").value += val;
+}
+function calculate(){
+    document.getElementById("calc-display").value =
+    eval(document.getElementById("calc-display").value);
+}
+function clearCalc(){
+    document.getElementById("calc-display").value="";
+}
+
+/* ✅ FIXED Number Checker */
+function checkNumber(){
+    let n = Number(document.getElementById("num").value);
+    let res = "";
+
+    // 0 case
+    if(n === 0){
+        res = "❌ 0 number hi nahi hota<br>Na Even, Na Odd, Na Prime";
+        document.getElementById("result").innerHTML = res;
+        return;
     }
+
+    // Even / Odd
+    if(n % 2 === 0){
+        res += "✅ " + n + " is Even Number<br>";
+    }else{
+        res += "✅ " + n + " is Odd Number<br>";
+    }
+
+    // Prime
+    if(n === 1){
+        res += "❌ 1 Prime number nahi hota";
+    }else{
+        let prime = true;
+        for(let i = 2; i <= Math.sqrt(n); i++){
+            if(n % i === 0){
+                prime = false;
+                break;
+            }
+        }
+        res += prime
+            ? "✅ " + n + " is Prime Number"
+            : "❌ " + n + " is NOT Prime Number";
+    }
+
+    document.getElementById("result").innerHTML = res;
 }
 </script>
 
